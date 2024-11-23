@@ -1,0 +1,35 @@
+﻿<Properties>
+  <MonoDevelop.Ide.Workbench ActiveDocument="Assets/UDPRecieve.cs">
+    <Files>
+      <File FileName="Assets/UDPRecieve.cs" Line="1" Column="1" />
+      <File FileName="Assets/HandTracking.cs" Line="37" Column="1" />
+      <File FileName="Assets/LineCode.cs" />
+      <File FileName="Assets/MoveWithHand.cs" />
+      <File FileName="Assets/TrackingCube.cs" Line="30" Column="45" />
+      <File FileName="Assets/ObjectDetector.cs" Line="116" Column="1" />
+      <File FileName="Assets/scripts/gameData.cs" Line="23" Column="57" />
+      <File FileName="Assets/scripts/collider.cs" />
+      <File FileName="Assets/scripts/lockInPlace.cs" Line="48" Column="102" />
+      <File FileName="Assets/scripts/spawn_blocks.cs" />
+      <File FileName="Assets/scripts/move_blocks.cs" />
+      <File FileName="Assets/textScript.cs" />
+      <File FileName="Assets/counter.cs" />
+    </Files>
+    <Pads>
+      <Pad Id="ProjectPad">
+        <State name="__root__">
+          <Node name="Tetrar" expanded="True" selected="True" />
+        </State>
+      </Pad>
+    </Pads>
+  </MonoDevelop.Ide.Workbench>
+  <MonoDevelop.Ide.DebuggingService.PinnedWatches />
+  <DisabledProjects>
+    <String>Assembly-CSharp.csproj</String>
+  </DisabledProjects>
+  <MonoDevelop.Ide.Workspace ActiveConfiguration="Debug" />
+  <MonoDevelop.Ide.DebuggingService.Breakpoints>
+    <BreakpointStore />
+  </MonoDevelop.Ide.DebuggingService.Breakpoints>
+  <MultiItemStartupConfigurations />
+</Properties>
