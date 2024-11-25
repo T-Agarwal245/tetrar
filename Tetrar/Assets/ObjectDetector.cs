@@ -6,16 +6,18 @@ public class ObjectDetector : MonoBehaviour
 {
     public GameObject thumb;
     public GameObject finger;
-    public GameObject otherThumb;
-    public GameObject otherFinger;
+    public GameObject wrist;
     private float distance;
     Ray thumbRay;
     Ray fingerRay;
     Vector3 offsetVector;
     Vector3 initialAngle;
+    Quaternion initialRotation;
     Vector3 thumbToFingerVector;
     GameObject collidingObject = null;
     float thumbToFingerDistance;
+    Plane handGrabPlane;
+
     // Start is called before the first frame update
     void Start()
     {
@@ -25,38 +27,58 @@ public class ObjectDetector : MonoBehaviour
     // Update is called once per frame
     void FixedUpdate()
     {
-        
-       
+        handGrabPlane = new Plane(thumb.transform.position, finger.transform.position, wrist.transform.position);
+
         if (collidingObject == null)
         {
             if(findObject())
             {
+         
                 thumbToFingerDistance = Vector3.Distance(thumb.transform.position, finger.transform.position);
                 print(collidingObject);
                 collidingObject.GetComponent<Rigidbody>().useGravity = false;
+                
                 offsetVector = (thumb.transform.position - collidingObject.transform.position);
-                initialAngle = (thumb.transform.position - finger.transform.position).normalized;
-                initialAngle.z = 0;
+                initialRotation = collidingObject.transform.rotation;
+
                 distance = Vector3.Distance(thumb.transform.position, finger.transform.position);
             }
         }
         else
         {
+            
             Vector3 thumbPositionWithOffset = thumb.transform.position - offsetVector;
             Rigidbody rb = collidingObject.GetComponent<Rigidbody>();
-            thumbToFingerVector = (thumb.transform.position - finger.transform.position).normalized;
-            thumbToFingerVector.z = 0;
 
             // Calculate the direction to rotate the object towards
-            Vector3 targetDirection = thumbToFingerVector;
+            // Calculate the direction to rotate the object towards
+            Vector3 targetDirection =  handGrabPlane.normal - initialAngle;
             targetDirection.z = 0; // Ensure z-axis is aligned with the plane
             Quaternion targetRotation = Quaternion.LookRotation(Vector3.forward, targetDirection);
 
-            // Smoothly rotate the object towards the target rotation
-            float rotationSpeed = 150f; // Adjust as needed for rotation responsiveness
+            // Calculate the angular difference
+            Quaternion relativeRotation = Quaternion.Inverse(initialRotation) * targetRotation;
 
-            // Interpolate the current rotation towards the target rotation
-            rb.MoveRotation(Quaternion.RotateTowards(rb.rotation, targetRotation, rotationSpeed * Time.deltaTime));
+            // Apply the relative rotation smoothly
+            float angleDifference = Quaternion.Angle(rb.rotation, relativeRotation);
+
+
+            // Define a threshold for substantial rotation
+            float rotationThreshold = 10f; // Adjust this threshold as needed
+
+            if (angleDifference > rotationThreshold)
+            {
+                // Smoothly rotate the object towards the target rotation
+                float maxRotationSpeed = 150f; // Maximum rotation speed
+                float minRotationSpeed = 150f; // Minimum rotation speed
+                float normalizedAngleDifference = Mathf.Clamp01(angleDifference / rotationThreshold);
+
+                // Dynamically adjust rotation speed based on angle difference
+                float rotationSpeed = Mathf.Lerp(minRotationSpeed, maxRotationSpeed, normalizedAngleDifference);
+
+                // Interpolate the current rotation towards the target rotation
+                rb.MoveRotation(Quaternion.RotateTowards(rb.rotation, targetRotation, rotationSpeed * Time.deltaTime));
+            }
 
 
             float distanceToThumb = Vector3.Distance(thumbPositionWithOffset, collidingObject.transform.position);
@@ -70,7 +92,7 @@ public class ObjectDetector : MonoBehaviour
                 collidingObject = null;
             }
 
-            if (distanceToThumb > 0.2)
+            if (distanceToThumb > 0.1)
             {
                 Vector3 force = directionToThumb * forceMagnitude;
                 if (rb != null)
@@ -106,7 +128,6 @@ public class ObjectDetector : MonoBehaviour
         if (Physics.Raycast(thumbRay, out RaycastHit hitThumb))
         {
 
-            print(hitThumb.collider.gameObject.name);
             // Check if the collider hit by thumb and finger rays is the same
             
             //Your gameObject has a parent

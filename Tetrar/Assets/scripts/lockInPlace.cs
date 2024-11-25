@@ -36,32 +36,40 @@ public class lockInPlace : MonoBehaviour
 
     void OnCollisionStay(Collision collision)
     {
-        if (collision.gameObject.tag == "Stuck")
+        // Check if the object colliding is tagged as "Stuck" and is not already "stuck"
+        if (collision.gameObject.tag == "Stuck" && this.tag != "Stuck")
         {
             Vector3 currentPosition = transform.position;
+            Vector3 collisionPosition = collision.transform.position;
 
-            // Check if the rotation angle and position conditions are met
-            float rotationZ = transform.rotation.eulerAngles.z;
-            rotationZ = (rotationZ + 180f) % 360f - 180f;
-            print(Mathf.Abs(rotationZ));
-            if (Mathf.Abs(rotationZ) >= 80 && Mathf.Abs(rotationZ) <= 100
-                && Mathf.Abs(currentPosition.x) % 1 >= 0.4 && Mathf.Abs(currentPosition.x) % 1 <= 0.6)
+            // Check if the colliding object is below the current object (compare Y position)
+            if (collisionPosition.y < currentPosition.y)
             {
-                // Reset rotation to identity (no rotation)
-                finalQuart = Quaternion.Euler(transform.rotation.eulerAngles.x, transform.rotation.eulerAngles.y, Mathf.Round(transform.rotation.eulerAngles.z / 90) * 90);
-                transform.rotation = finalQuart;
+                // Check if the rotation angle and position conditions are met
+                float rotationZ = transform.rotation.eulerAngles.z;
+                rotationZ = (rotationZ + 180f) % 90f;
+                print(Mathf.Abs(rotationZ));
+                print(Mathf.Abs(currentPosition.x));
 
-                // Snap position to nearest integer values
-                snappedX = Mathf.Round(currentPosition.x);
-                 snappedY = Mathf.Round(currentPosition.y);
+                if ((Mathf.Abs(rotationZ) <= 4 || Mathf.Abs(rotationZ) >= 86)
+                    && Mathf.Abs(currentPosition.x) % 1 >= 0.4 && Mathf.Abs(currentPosition.x) % 1 <= 0.6)
+                {
+                    // Reset rotation to the nearest multiple of 90
+                    finalQuart = Quaternion.Euler(transform.rotation.eulerAngles.x, transform.rotation.eulerAngles.y, Mathf.Round(transform.rotation.eulerAngles.z / 90) * 90);
+                    transform.rotation = finalQuart;
 
-                transform.position = new Vector3(snappedX, snappedY, currentPosition.z);
+                    // Snap position to the nearest half integer values
+                    snappedX = Mathf.Round(currentPosition.x * 2) / 2;
+                    snappedY = Mathf.Round(currentPosition.y);
 
-                // Output message to console
-                print("Snap!!");
+                    transform.position = new Vector3(snappedX, snappedY, currentPosition.z);
 
-                // Call method to make object immovable
-                MakeImmovable();
+                    // Output message to console
+                    print("Snap!!");
+
+                    // Call method to make object immovable
+                    MakeImmovable();
+                }
             }
         }
     }
