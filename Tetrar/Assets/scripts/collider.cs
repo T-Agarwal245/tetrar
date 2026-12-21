@@ -1,22 +1,17 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class collider : MonoBehaviour
 {
     public Mesh meshToCollide;
 
-    void Start()
+    private void Start()
     {
-        MeshCollider meshCollider = gameObject.AddComponent<MeshCollider>();
-        meshCollider.sharedMesh = meshToCollide;  // Assign your mesh here
-        meshCollider.convex = true;  // Set to true if you need a convex collider
-        meshCollider.isTrigger = false;  // Set to true if it should be a trigger
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
+        // These pieces already have a BoxCollider per cube. Don't add a second
+        // empty MeshCollider when no custom mesh was supplied.
+        if (!meshToCollide) return;
+        if (!TryGetComponent(out MeshCollider meshCollider))
+            meshCollider = gameObject.AddComponent<MeshCollider>();
+        meshCollider.convex = true;
+        meshCollider.sharedMesh = meshToCollide;
     }
 }

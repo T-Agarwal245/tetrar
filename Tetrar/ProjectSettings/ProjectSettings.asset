@@ -388,7 +388,7 @@ PlayerSettings:
   enableInternalProfiler: 0
   logObjCUncaughtExceptions: 1
   enableCrashReportAPI: 0
-  cameraUsageDescription: 
+  cameraUsageDescription: Tetrar uses the camera to track your hand and show a live preview while you play.
   locationUsageDescription: 
   microphoneUsageDescription: 
   bluetoothUsageDescription: 

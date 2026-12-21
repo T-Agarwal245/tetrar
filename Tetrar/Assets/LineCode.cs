@@ -1,27 +1,24 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class LineCode : MonoBehaviour
 {
-    LineRenderer lineRenderer;
-
     public Transform origin;
     public Transform destination;
+    private LineRenderer line;
 
-
-    // Start is called before the first frame update
-    void Start()
+    private void Awake()
     {
-        lineRenderer = GetComponent<LineRenderer>();
-        lineRenderer.startWidth = 0.1f;
-        lineRenderer.endWidth = 0.1f;
+        line = GetComponent<LineRenderer>();
+        line.useWorldSpace = true;
+        line.startWidth = line.endWidth = 0.1f;
+
+        // The line endpoints move, but the prefab's box stays at the world origin.
+        if (TryGetComponent(out BoxCollider box)) box.enabled = false;
     }
 
-    // Update is called once per frame
-    void Update()
+    private void LateUpdate()
     {
-        lineRenderer.SetPosition(0, origin.position);
-        lineRenderer.SetPosition(1, destination.position);
+        line.SetPosition(0, origin.position);
+        line.SetPosition(1, destination.position);
     }
 }

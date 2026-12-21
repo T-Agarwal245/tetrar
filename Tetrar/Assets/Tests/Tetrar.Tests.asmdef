@@ -1,0 +1,5 @@
+{
+    "name": "Tetrar.Tests",
+    "references": ["Tetrar"],
+    "optionalUnityReferences": ["TestAssemblies"]
+}

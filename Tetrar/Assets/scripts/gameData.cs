@@ -1,77 +1,24 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
-using System.Linq;
 
 public class gameData : MonoBehaviour
 {
-    // Start is called before the first frame update
-    public bool[,] state;
-    List<GameObject> cubeObjects;
-    GameObject[,] cubes;
-    void Start()
+    public readonly bool[,] state = new bool[10, 20];
+
+    // Only landed pieces belong in the grid. The scene's large wall and
+    // backdrop objects also have "Cube" in their names.
+    public void addStopped()
     {
-        state = new bool[10,20];
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
-        int count = 0;
-        for(int i = 0; i < state.GetLength(0); i++){
-            for(int j = 0; j < state.GetLength(1); j++){
-                if (state[i,j]){
-                    count++;
-                }
-
-                if (count == state.GetLength(0)){
-                    Destroy(cubes[i,j]);
-                }
-
-
-            }
-        }
-    }
-
-    public void addStopped(){
-    {
-        // Fetch all GameObjects with "Cube" in their name
-        cubeObjects = FindAllGameObjectsWithCube();
-        
-        // Process each cube object to check its position
-        foreach (GameObject cube in cubeObjects)
+        System.Array.Clear(state, 0, state.Length);
+        foreach (var piece in FindObjectsByType<lockInPlace>(FindObjectsSortMode.None))
         {
-            Vector3 position = cube.transform.position;
-            float x = position.x;
-            float y = position.y;
-
-            // Check if the x-coordinate and y-coordinate is a whole number
-            if (x % 1 == 0)
+            if (!piece.CompareTag("Stuck")) continue;
+            foreach (Transform cube in piece.transform)
             {
-                int row = (int) x;
-                int col = (int) y;
-                state[row,col] = true;
-                cubes[row,col] = cube;
+                int column = Mathf.RoundToInt(cube.position.x + 4.5f);
+                int row = Mathf.RoundToInt(cube.position.y);
+                if (column >= 0 && column < state.GetLength(0) && row >= 0 && row < state.GetLength(1))
+                    state[column, row] = true;
             }
         }
-    }
-
-    
-}
-    List<GameObject> FindAllGameObjectsWithCube()
-    {
-        GameObject[] allObjects = GameObject.FindObjectsOfType<GameObject>();
-        List<GameObject> cubeObjects = new List<GameObject>();
-
-        // Check if the name contains "Cube"
-        foreach (GameObject obj in allObjects)
-        {
-            if (obj.name.Contains("Cube"))
-            {
-                cubeObjects.Add(obj);
-            }
-        }
-        return cubeObjects;
     }
 }

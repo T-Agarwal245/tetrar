@@ -1,0 +1,15 @@
+# Local builds and development environments
+/Builds/
+.venv/
+__pycache__/
+*.py[cod]
+
+# Unity also regenerates these on opening the project.
+/Tetrar/Library/
+/Tetrar/Temp/
+/Tetrar/Logs/
+/Tetrar/obj/
+/Tetrar/UserSettings/
+/Tetrar/.vscode/
+/Tetrar/*.csproj
+/Tetrar/*.sln

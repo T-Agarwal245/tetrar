@@ -1,0 +1,4 @@
+{
+    "name": "Tetrar.Editor",
+    "includePlatforms": ["Editor"]
+}

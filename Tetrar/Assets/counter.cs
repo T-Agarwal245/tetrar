@@ -1,27 +1,21 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class counter : MonoBehaviour
 {
     public int count;
-    // Start is called before the first frame update
-    void Start()
+    private gameData board;
+
+    private void Start()
     {
-        
+        board = FindFirstObjectByType<gameData>();
+        Recount();
     }
 
-    // Update is called once per frame
-    void Update()
+    public void Recount()
     {
-
-            // Find all GameObjects with the tag "Stuck"
-            GameObject[] stuckObjects = GameObject.FindGameObjectsWithTag("Stuck");
-
-            // Update the counter based on the number of found objects
-            count = stuckObjects.Length-1;
-
-        
-    
-}
+        count = 0;
+        foreach (var piece in FindObjectsByType<lockInPlace>(FindObjectsSortMode.None))
+            if (piece.CompareTag("Stuck")) count++;
+        if (board) board.addStopped();
+    }
 }
