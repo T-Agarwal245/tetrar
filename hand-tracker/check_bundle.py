@@ -60,7 +60,8 @@ with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as udp, \
     webcam.return_value.release.assert_called_once()
 
 assert len(values) == 66 and values[4] == -0.01 and values[-3:] == [0.3, 0.5, 0], values
-lines = stdout.buffer.getvalue().split(b'\n')
+# Split lines the way Unity's Process reader does: Windows' print() ends them with \r\n.
+lines = [line.rstrip(b'\r') for line in stdout.buffer.getvalue().split(b'\n')]
 assert lines[0] == b'opening', lines[0]
 preview = next(line for line in lines if line.startswith(b'frame '))
 decoded = cv2.imdecode(np.frombuffer(base64.b64decode(preview[6:]), np.uint8), cv2.IMREAD_COLOR)
