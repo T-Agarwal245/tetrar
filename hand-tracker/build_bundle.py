@@ -137,8 +137,14 @@ def prune_runtime(runtime, stdlib, site):
         remove(path)
     for name in ['include', 'share', 'Scripts', 'libs', 'tcl', 'lib/pkgconfig']:
         remove(runtime / name)
-    for pattern in ['lib/libtcl*', 'lib/libtk*', 'lib/tcl*', 'lib/tk*', 'lib/itcl*', 'lib/thread*',
-                    'DLLs/_tkinter*', 'DLLs/tcl*', 'DLLs/tk*', 'lib/python3.12/lib-dynload/_tkinter*']:
+    # Tcl/Tk for tkinter. Windows paths ignore case, so match Lib/ with care:
+    # a loose 'lib/thread*' would also remove the standard library's threading.py.
+    if (runtime / 'python.exe').exists():
+        patterns = ['DLLs/_tkinter.pyd', 'DLLs/tcl86t.dll', 'DLLs/tk86t.dll']
+    else:
+        patterns = ['lib/libtcl*', 'lib/libtk*', 'lib/tcl[0-9]*', 'lib/tk[0-9]*', 'lib/itcl[0-9]*',
+                    'lib/thread[0-9]*', 'lib/python3.12/lib-dynload/_tkinter*']
+    for pattern in patterns:
         for path in runtime.glob(pattern):
             remove(path)
     bin_dir = runtime / 'bin'
