@@ -30,7 +30,7 @@ Unity includes the Python script in standalone builds via `IncludeHandTracker.cs
 
 Releases carry an offline tracker in `StreamingAssets/tracker`: a portable Python 3.12 with MediaPipe's hand models, NumPy, protobuf and an OpenCV build limited to the camera, image processing and JPEG modules. GitHub Actions builds and tests it on Windows, Intel Macs and Apple silicon Macs (`.github/workflows/tracker.yml`, using `hand-tracker/build_opencv.py`, `build_bundle.py` and `check_bundle.py`). The checks run MediaPipe's real hand graph and a simulated camera frame, without a webcam.
 
-On a Mac with Unity 2022.3.10f1 and the GitHub CLI, run `./release.sh build 0.2.0` to push, wait for those trackers, run the Play Mode tests, and build and check the three ZIPs in `Builds/v0.2.0`. Then run `./release.sh publish 0.2.0` to update `master`, tag the release and upload the files.
+On a Mac with Unity 2022.3.10f1 and the GitHub CLI, push the branch, then run `./release.sh build 0.2.0` to wait for those trackers, run the Play Mode tests, and build and check the three ZIPs in `Builds/v0.2.0`. Then run `./release.sh publish 0.2.0` to update `master`, tag the release and upload the files.
 
 ## Team
 

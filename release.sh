@@ -4,9 +4,9 @@
 #   ./release.sh build [VERSION]     Build, test and zip every download into Builds/vVERSION
 #   ./release.sh publish [VERSION]   Merge into master, tag and publish the GitHub release
 #
-# GitHub Actions compiles and tests the offline hand tracker natively for each
-# platform (.github/workflows/tracker.yml). This script builds the game in Unity,
-# adds the matching tracker and packages each download.
+# Push the branch first. GitHub Actions compiles and tests the offline hand
+# tracker natively for each platform (.github/workflows/tracker.yml). This script
+# builds the pushed commit in Unity, adds the matching tracker and packages each download.
 set -euo pipefail
 
 COMMAND=${1:-}
@@ -77,22 +77,18 @@ build() {
     command -v gh >/dev/null || die "Install the GitHub CLI (brew install gh) and run gh auth login."
     [ -x "$UNITY/Contents/MacOS/Unity" ] || die "Unity 2022.3.10f1 not found at $UNITY"
 
-    log "Committing and pushing the offline tracker"
-    git add -- .github/workflows/tracker.yml release.sh README.md hand-tracker/build_opencv.py \
-        hand-tracker/build_bundle.py hand-tracker/bundle-requirements.txt hand-tracker/check_bundle.py \
-        Tetrar/Assets/TrackerProcess.cs Tetrar/Assets/TrackerPreview.cs Tetrar/ProjectSettings/ProjectSettings.asset
-    git diff --cached --quiet || git commit -m "Bundle an offline hand tracker with a minimal OpenCV for Tetrar $VERSION"
-    push -u origin "$BRANCH"
-    local sha run=""
-    sha=$(git rev-parse HEAD)
-
-    log "Waiting for GitHub Actions to build and test the trackers for $sha"
-    for _ in $(seq 40); do
-        run=$(gh run list --workflow tracker.yml --commit "$sha" --limit 1 --json databaseId --jq '.[0].databaseId // empty')
-        [ -n "$run" ] && break
-        sleep 6
-    done
-    [ -n "$run" ] || die "No tracker workflow run started for $sha."
+    git fetch origin "$BRANCH"
+    [ "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$BRANCH")" ] ||
+        die "This checkout doesn't match origin/$BRANCH. Run: git pull --ff-only"
+    [ -z "$(git status --porcelain -- Tetrar/Assets Tetrar/Packages Tetrar/ProjectSettings hand-tracker)" ] ||
+        echo "Note: uncommitted changes are left out. The build uses the pushed commit."
+    local run="" sha=""
+    log "Waiting for GitHub Actions to build and test the trackers"
+    read -r run sha < <(gh run list --workflow tracker.yml --branch "$BRANCH" --event push --limit 1 \
+        --json databaseId,headSha --jq '.[] | "\(.databaseId) \(.headSha)"') || true
+    [ -n "${run:-}" ] || die "No tracker workflow run found on $BRANCH."
+    git diff --quiet "$sha" HEAD -- hand-tracker .github/workflows/tracker.yml ||
+        die "The tracker changed after run $run. Push again and wait for its run to start."
     gh run watch "$run" --exit-status --interval 30 ||
         die "The tracker build failed. See: gh run view $run --log-failed"
 
