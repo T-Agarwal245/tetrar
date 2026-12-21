@@ -10,6 +10,7 @@ public sealed class TrackerPreview : MonoBehaviour
     private TrackerProcess tracker;
     private Texture2D preview;
     private string problem;
+    private bool bundledTracker;
     private float lastFrame;
     private GUIStyle text;
     private GUIStyle toggle;
@@ -34,10 +35,13 @@ public sealed class TrackerPreview : MonoBehaviour
         try
         {
             tracker = new TrackerProcess(script, tracking.udpReciever.port);
+            bundledTracker = TrackerProcess.IsBundled(script);
         }
         catch (Exception error)
         {
-            problem = error is FileNotFoundException ? "Tracker script missing." : "Could not start uv. Check installation.";
+            problem = error is FileNotFoundException ? "Tracker script missing."
+                : TrackerProcess.IsBundled(script) ? "Could not start the tracker. Extract the whole download again."
+                : "Could not start uv. Check installation.";
             Debug.LogWarning($"Hand tracker startup failed. {error.Message}");
         }
     }
@@ -66,6 +70,7 @@ public sealed class TrackerPreview : MonoBehaviour
         {
             problem = tracker.OpeningCamera
                 ? "Check camera access and close other camera apps."
+                : bundledTracker ? "The tracker stopped. Extract the whole download again."
                 : "Check uv, Python 3.12 and the tracker dependencies.";
             Debug.LogWarning($"Hand tracker stopped. {tracker.LastError}");
             StopCamera();

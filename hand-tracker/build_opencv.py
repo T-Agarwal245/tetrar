@@ -39,7 +39,7 @@ if sys.platform == 'win32':
 else:
     options.update(CMAKE_OSX_DEPLOYMENT_TARGET='12.0', CMAKE_DISABLE_FIND_PACKAGE_JPEG='ON')
 subprocess.run(['cmake', '-S', source, '-B', build, *[f'-D{k}=OFF' for k in disabled],
-                *[f'-D{k}={v}' for k,v in options.items()]], check=True)
+                *[f'-D{k}=' + str(v).replace('\\', '/') for k,v in options.items()]], check=True)
 subprocess.run(['cmake', '--build', build, '--config', 'Release', '--target', 'opencv_python3',
                 '--parallel', '4'], check=True)
 extension, = build.rglob('cv2*.pyd' if sys.platform == 'win32' else 'cv2*.so')

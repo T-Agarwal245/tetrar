@@ -26,14 +26,34 @@ internal sealed class TrackerProcess : IDisposable
         return executable;
     }
 
+    // Release builds carry an offline tracker in StreamingAssets/tracker:
+    // a portable Python with MediaPipe and OpenCV already installed.
+    private static string FindBundledPython(string trackerDirectory)
+    {
+        if (UnityEngine.Application.isEditor) return null;
+        string python = Path.DirectorySeparatorChar == '\\'
+            ? Path.Combine(trackerDirectory, "python", "python.exe")
+            : Path.Combine(trackerDirectory, "python", "bin", "python3.12");
+        return File.Exists(python) && File.Exists(Path.Combine(trackerDirectory, "track_hands.py")) ? python : null;
+    }
+
+    private static string BundleDirectory(string script) => Path.Combine(Path.GetDirectoryName(script), "tracker");
+
+    public static bool IsBundled(string script) => FindBundledPython(BundleDirectory(script)) != null;
+
     public TrackerProcess(string script, int port)
     {
         if (!File.Exists(script)) throw new FileNotFoundException("Missing hand tracker", script);
+        string bundle = BundleDirectory(script);
+        string python = FindBundledPython(bundle);
         var info = new ProcessStartInfo
         {
-            FileName = FindUv(script),
-            WorkingDirectory = Path.GetDirectoryName(script),
-            Arguments = $"run --python 3.12 --script track_hands.py --embedded --port {port}",
+            // -I ignores the player's own Python settings, -B keeps the app bundle unchanged.
+            FileName = python ?? FindUv(script),
+            WorkingDirectory = python != null ? bundle : Path.GetDirectoryName(script),
+            Arguments = python != null
+                ? $"-I -B track_hands.py --embedded --port {port}"
+                : $"run --python 3.12 --script track_hands.py --embedded --port {port}",
             CreateNoWindow = true,
             UseShellExecute = false,
             RedirectStandardInput = true,

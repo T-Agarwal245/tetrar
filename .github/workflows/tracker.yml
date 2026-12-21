@@ -1,20 +1,32 @@
-name: Build tracker extension
+name: Build offline hand tracker
 on:
   workflow_dispatch:
   push:
     paths:
-      - hand-tracker/build_opencv.py
+      - hand-tracker/**
       - .github/workflows/tracker.yml
 permissions:
   contents: read
 jobs:
-  opencv:
+  tracker:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-2022, macos-15-intel, macos-15]
+        include:
+          - os: windows-2022
+            name: windows-x64
+            python: bundle/python/python.exe
+          - os: macos-15-intel
+            name: macos-x86_64
+            python: bundle/python/bin/python3.12
+          - os: macos-15
+            name: macos-arm64
+            python: bundle/python/bin/python3.12
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
         with:
@@ -24,9 +36,35 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install numpy==1.26.4
-      - run: python hand-tracker/build_opencv.py
+      - name: Compile minimal OpenCV
+        run: python hand-tracker/build_opencv.py
+      - name: Assemble the bundle
+        run: python hand-tracker/build_bundle.py bundle --opencv extension
+      # OpenCV and MediaPipe need msvcp140.dll, which not every PC has. Ship
+      # Microsoft's redistributable runtime next to python.exe.
+      - name: Add the Visual C++ runtime
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
+          $crt = Get-ChildItem "$vs\VC\Redist\MSVC\*\x64\Microsoft.VC14*.CRT" -Directory | Sort-Object FullName | Select-Object -Last 1
+          if (-not $crt) { throw 'Visual C++ redistributable files not found' }
+          Copy-Item "$($crt.FullName)\*.dll" bundle\python\ -Force
+          Get-ChildItem bundle\python\*.dll | Format-Table Name, Length
+      - name: Check the bundle with its own Python
+        run: ${{ matrix.python }} -I -B hand-tracker/check_bundle.py bundle
+      - name: Archive with permissions and symlinks
+        env:
+          COPYFILE_DISABLE: 1
+        run: |
+          tar -czf tracker-${{ matrix.name }}.tar.gz -C bundle .
+          python -c "import hashlib,sys; f=sys.argv[1]; print(hashlib.sha256(open(f,'rb').read()).hexdigest() + '  ' + f)" tracker-${{ matrix.name }}.tar.gz | tee tracker-${{ matrix.name }}.sha256
+          ls -l tracker-${{ matrix.name }}.tar.gz
       - uses: actions/upload-artifact@v4
         with:
-          name: opencv-${{ matrix.os }}
-          path: extension/
+          name: tracker-${{ matrix.name }}
+          path: |
+            tracker-${{ matrix.name }}.tar.gz
+            tracker-${{ matrix.name }}.sha256
+          compression-level: 0
           if-no-files-found: error
