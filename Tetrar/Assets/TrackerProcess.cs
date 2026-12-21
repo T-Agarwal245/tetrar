@@ -13,13 +13,17 @@ internal sealed class TrackerProcess : IDisposable
     public volatile bool OpeningCamera;
     public bool Exited => process.HasExited;
 
-    private static string FindUv()
+    private static string FindUv(string script)
     {
+        string executable = Path.DirectorySeparatorChar == '\\' ? "uv.exe" : "uv";
+        string bundled = Path.Combine(Path.GetDirectoryName(script), executable);
+        if (!UnityEngine.Application.isEditor && File.Exists(bundled)) return bundled;
+
         // macOS apps launched from Finder don't inherit the user's shell PATH.
         string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-        foreach (string path in new[] { "/opt/homebrew/bin/uv", "/usr/local/bin/uv", Path.Combine(home, ".local/bin/uv") })
+        foreach (string path in new[] { Path.Combine(home, ".local", "bin", executable), "/opt/homebrew/bin/uv", "/usr/local/bin/uv" })
             if (File.Exists(path)) return path;
-        return "uv";
+        return executable;
     }
 
     public TrackerProcess(string script, int port)
@@ -27,7 +31,7 @@ internal sealed class TrackerProcess : IDisposable
         if (!File.Exists(script)) throw new FileNotFoundException("Missing hand tracker", script);
         var info = new ProcessStartInfo
         {
-            FileName = FindUv(),
+            FileName = FindUv(script),
             WorkingDirectory = Path.GetDirectoryName(script),
             Arguments = $"run --python 3.12 --script track_hands.py --embedded --port {port}",
             CreateNoWindow = true,
