@@ -98,7 +98,8 @@ build() {
     gh run download "$run" -D "$WORK/artifacts"
     local name
     for name in macos-arm64 macos-x86_64 windows-x64; do
-        (cd "$WORK/artifacts/tracker-$name" && shasum -a 256 -c "tracker-$name.sha256")
+        # The Windows runner writes CRLF. macOS shasum treats CR as part of the filename.
+        (cd "$WORK/artifacts/tracker-$name" && tr -d '\r' < "tracker-$name.sha256" | shasum -a 256 -c -)
         mkdir "$WORK/tracker-$name"
         tar -xzf "$WORK/artifacts/tracker-$name/tracker-$name.tar.gz" -C "$WORK/tracker-$name"
     done
@@ -173,13 +174,13 @@ publish() {
     cat > "$WORK/notes.md" <<EOF
 Catch falling blocks with your hand, twist your wrist to rotate them, and open your fingers to drop them.
 
-**New in $VERSION:** the hand tracker is built in. No internet connection, Python or uv is needed, even on the first launch.
+**The hand tracker works offline from the first launch.** Each download includes Python, the MediaPipe hand models and a custom OpenCV build. No separate installation is needed.
 
 - **Mac with Apple silicon (M1 or later):** \`$MAC_ZIP_ARM\`
 - **Intel Mac:** \`$MAC_ZIP_INTEL\`
 - **Windows 10 or 11 (64-bit):** \`$WIN_ZIP\`. Extract the whole ZIP, then run \`Tetrar.exe\` inside the Tetrar folder.
 
-The Mac builds need macOS 12 or later. They aren't notarized, so the first time, Control-click \`Tetrar.app\` and choose **Open**, or allow it in System Settings > Privacy & Security. Allow camera access when asked.
+We recommend macOS 14.6 or later for the bundled MediaPipe libraries. The Mac apps are ad hoc signed and have not been notarized. The Windows game executable is unsigned. Your operating system may show a warning. Allow camera access when prompted.
 
 Press **C** to switch the camera on or off and **R** to restart the game. \`SHA256SUMS.txt\` lists the checksum of each download.
 EOF

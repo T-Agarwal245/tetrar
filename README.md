@@ -4,7 +4,7 @@ Tetris that you play with your hands, made at **Bath Hack 2024**. A webcam track
 
 ## Playing
 
-1. [Download the latest release](https://github.com/T-Agarwal245/tetrar/releases/latest): the **Apple Silicon** ZIP for M1 and later Macs, **Intel** for older Macs, or **Windows x64**. On macOS 12 or later, unzip and open `Tetrar.app`. The app isn't notarized, so the first time, Control-click it and choose **Open**. On Windows, extract the entire ZIP and run `Tetrar.exe` inside the Tetrar folder. Keep the other files next to the executable.
+1. [Download the latest release](https://github.com/T-Agarwal245/tetrar/releases/latest): the **Apple Silicon** ZIP for M1 and later Macs, **Intel** for older Macs, or **Windows x64**. On Mac, unzip and open `Tetrar.app`. We recommend macOS 14.6 or later for the bundled MediaPipe libraries. On Windows, extract the entire ZIP and run `Tetrar.exe` inside the Tetrar folder. Keep the other files next to the executable.
 2. Allow camera access when prompted. The hand tracker is built in, so no internet connection or Python installation is needed. Once the tracker starts, a mirrored camera preview appears in the upper left.
 3. Hold up one open hand near the middle of the frame. Dots and lines should follow your fingers. **Tracking hand** confirms Unity is receiving the landmarks.
 4. Touch your thumb to your index finger to see **Pinching**. Pinch over a loose block to see **Holding block**. Move and twist your wrist, then open your fingers to drop the block.
